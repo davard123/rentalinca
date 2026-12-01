@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "contentUpdatedAt": "2026-11-02T23:11:05.095Z",
+  "contentUpdatedAt": "2026-12-01T06:00:10.373Z",
   "items": [
     {
       "url": "https://www.scag.ca.gov/news/scag-economic-roundtable-update-Sept-2026-Q3",
@@ -49,37 +49,6 @@
       "paragraphs": [
         "页面列出条例适用范围、违规认定和相关表格，房东与开发者可以按照房产所在城市的要求查看完整说明。"
       ]
-    },
-    {
-      "url": "https://www.scag.ca.gov/news/how-21st-century-road-housing-act-will-contribute-southern-california-housing-goals",
-      "originalTitle": "How the 21st Century ROAD to Housing Act will Contribute to Southern California Housing Goals",
-      "published": "2026-07-29",
-      "dateBasis": "官网发布日期",
-      "source": "scag",
-      "region": "南加州",
-      "category": "南加市场",
-      "title": "美国《21 世纪住房法案》将怎样影响南加州住房建设",
-      "summary": "SCAG 介绍了 2026 年 7 月 11 日签署成为法律的《21 世纪 ROAD 住房法案》。法案涉及增加住房供给、简化开发流程、扩大联邦住房建设融资，并要求 HUD 制定预先批准住宅设计、分区和土地使用的实施框架。",
-      "paragraphs": [
-        "法案授权设立每年最高 2 亿美元的创新基金，也允许 CDBG 资金的一部分用于新建可负担住房。相关项目仍需等待拨款、HUD 指引和后续规则，地方政府和开发机构可继续关注 SCAG 的更新。"
-      ],
-      "reviewedAt": "2026-09-06"
-    },
-    {
-      "url": "https://www.fhfa.gov/reports/house-price-index/2026/7",
-      "originalTitle": "U.S. House Price Index - July 2026",
-      "published": "2026-07-28",
-      "dateBasis": "官网发布日期",
-      "source": "fhfa",
-      "region": "全美",
-      "category": "全美住房",
-      "title": "FHFA：2026 年 5 月美国房价环比上涨 0.3%",
-      "summary": "FHFA 2026 年 7 月发布的月度房价指数显示，美国房价在 2026 年 5 月较 4 月上涨 0.3%，较 2025 年 5 月上涨 2.2%。九个人口普查分区中，太平洋分区月度变化为下降 0.6%，东南中部最高为上涨 1.4%。",
-      "paragraphs": [
-        "报告附有各州、都会区和分区的指数表格，读者可以按月份查看房价变化和年度增幅。"
-      ],
-      "reviewedAt": "2026-09-06",
-      "dataPeriod": "2026 年 5 月房价数据"
     }
   ]
 }
