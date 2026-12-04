@@ -340,7 +340,7 @@ async function sendResendAutoReply(inquiry) {
           <h1 style="margin:0 0 24px;font-size:22px;font-weight:400;color:#1c2b1a;">已收到您的物业咨询</h1>
           <p style="margin:0 0 16px;color:#444;font-size:15px;line-height:1.8;">${name} 您好，</p>
           <p style="margin:0 0 20px;color:#666;font-size:14px;line-height:1.8;">
-            我已收到您关于 <strong>${service}${city}</strong> 的咨询，将在 1 个工作日内与您联系。
+            我已收到您关于 <strong>${service}${city}</strong> 的咨询，会尽快与您联系。
           </p>
           <table cellpadding="0" cellspacing="0" style="width:100%;background:#f8faf7;border:1px solid #e0e8de;border-radius:3px;margin-bottom:24px;">
             <tr><td style="padding:12px 20px;border-bottom:1px solid #e0e8de;">
