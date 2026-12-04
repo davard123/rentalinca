@@ -278,6 +278,11 @@ async function prependGithubRecord(filePath, record, message) {
 }
 
 function formatTelegramRecord(recordKind, record) {
+  const text = formatTelegramBody(recordKind, record);
+  return record._unsaved ? `⚠️ 未存入 GitHub 记录库，请手动保存这条\n${text}` : text;
+}
+
+function formatTelegramBody(recordKind, record) {
   if (recordKind === 'rental-estimate') {
     return [
       '🏠 New Rental Estimate',
@@ -415,20 +420,46 @@ async function sendResendAutoReply(inquiry) {
 async function sendTelegramNotification(recordKind, record) {
   const botToken = String(process.env.TELEGRAM_BOT_TOKEN || '').trim();
   const chatId = String(process.env.TELEGRAM_CHAT_ID || '').trim();
-  if (!botToken || !chatId) return;
+  if (!botToken || !chatId) {
+    console.error('Telegram notification skipped: TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID not configured');
+    return false;
+  }
 
-  const response = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      chat_id: chatId,
-      text: formatTelegramRecord(recordKind, record),
-      disable_web_page_preview: true
-    })
-  });
+  try {
+    const response = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        chat_id: chatId,
+        text: formatTelegramRecord(recordKind, record),
+        disable_web_page_preview: true
+      })
+    });
+    if (!response.ok) {
+      console.error(`Telegram notification failed: ${response.status}`);
+      return false;
+    }
+    return true;
+  } catch (error) {
+    console.error('Telegram notification failed:', error.message);
+    return false;
+  }
+}
 
-  if (!response.ok) {
-    console.error(`Telegram notification failed: ${response.status}`);
+// 先存 GitHub 再发 Telegram；存失败也照发 Telegram，两边都失败才算提交失败，避免客户咨询静默丢失。
+async function storeAndNotify(path, recordKind, record, commitMessage) {
+  let stored = true;
+  try {
+    await prependGithubRecord(path, record, commitMessage);
+  } catch (error) {
+    stored = false;
+    console.error(`GitHub record write failed for ${recordKind} ${record.id}:`, error.message);
+  }
+  const notified = await sendTelegramNotification(recordKind, stored ? record : { ...record, _unsaved: true });
+  if (!stored && !notified) {
+    const error = new Error('Unable to save your request right now. Please try again or contact us directly.');
+    error.statusCode = 502;
+    throw error;
   }
 }
 
@@ -449,6 +480,7 @@ module.exports = {
   prependGithubRecord,
   readGithubJson,
   sendTelegramNotification,
+  storeAndNotify,
   sendResendAutoReply,
   sanitizeInquiry,
   sendJson,

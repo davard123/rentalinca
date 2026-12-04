@@ -1,4 +1,4 @@
-const { prependGithubRecord, sanitizeInquiry, sendJson, sendTelegramNotification, sendResendAutoReply, sendCrmRecord, safeEqual, enforceRateLimit, verifyTurnstile, updateGithubRecordStatus } = require('./_shared');
+const { storeAndNotify, sanitizeInquiry, sendJson, sendResendAutoReply, sendCrmRecord, safeEqual, enforceRateLimit, verifyTurnstile, updateGithubRecordStatus } = require('./_shared');
 
 module.exports = async function handler(req, res) {
   if (req.method === 'POST') {
@@ -6,12 +6,7 @@ module.exports = async function handler(req, res) {
       enforceRateLimit(req, 'inquiry', 6, 10 * 60 * 1000);
       await verifyTurnstile(req.body?.turnstileToken, req);
       const inquiry = sanitizeInquiry(req.body || {}, req);
-      await prependGithubRecord(
-        'data/production-inquiries.json',
-        inquiry,
-        `Record inquiry ${inquiry.id}`
-      );
-      await sendTelegramNotification('inquiry', inquiry);
+      await storeAndNotify('data/production-inquiries.json', 'inquiry', inquiry, `Record inquiry ${inquiry.id}`);
       sendCrmRecord('inquiry', inquiry).catch(err => console.error('CRM error:', err.message));
       sendResendAutoReply(inquiry).catch(err => console.error('Resend error:', err.message));
       sendJson(res, 201, { ok: true, id: inquiry.id });
