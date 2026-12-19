@@ -8,6 +8,19 @@ document.addEventListener('DOMContentLoaded', () => {
   const form = originalForm.cloneNode(true);
   originalForm.replaceWith(form);
 
+  // 防推销：一个真人看不到的隐藏栏（机器常会顺手填上）+ 记下页面打开时间。
+  // 只用来让后台给疑似推销加标记，不拦截任何提交。
+  const formOpenedAt = Date.now();
+  const honeypotWrap = document.createElement('div');
+  honeypotWrap.setAttribute('aria-hidden', 'true');
+  honeypotWrap.style.cssText = 'position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden;';
+  const honeypotInput = document.createElement('input');
+  honeypotInput.name = 'website';
+  honeypotInput.tabIndex = -1;
+  honeypotInput.autocomplete = 'off';
+  honeypotWrap.appendChild(honeypotInput);
+  form.appendChild(honeypotWrap);
+
   // Set RENTALINCA_TURNSTILE_SITE_KEY in a small deployment config script to
   // enable the widget. The backend remains compatible with local development
   // when TURNSTILE_SECRET_KEY is not configured.
@@ -134,6 +147,8 @@ document.addEventListener('DOMContentLoaded', () => {
       estimateId: estimateSummary?.estimateId || query.get('estimateId') || '',
       estimatedRent: estimateSummary?.displayRange || query.get('estimatedRent') || ''
       ,turnstileToken
+      ,website: honeypotInput.value || ''
+      ,formElapsedMs: Date.now() - formOpenedAt
     };
 
     let errorType = 'network';

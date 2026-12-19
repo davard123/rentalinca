@@ -1,4 +1,5 @@
 const { storeAndNotify, sanitizeInquiry, sendJson, sendResendAutoReply, sendCrmRecord, safeEqual, enforceRateLimit, verifyTurnstile, updateGithubRecordStatus } = require('./_shared');
+const { assessSpam } = require('./_spam');
 
 module.exports = async function handler(req, res) {
   if (req.method === 'POST') {
@@ -6,9 +7,15 @@ module.exports = async function handler(req, res) {
       enforceRateLimit(req, 'inquiry', 6, 10 * 60 * 1000);
       await verifyTurnstile(req.body?.turnstileToken, req);
       const inquiry = sanitizeInquiry(req.body || {}, req);
+      // 疑似推销照样存档、照样发 Telegram（带标记），只是不发自动回复；访客看到的结果和真客户一样。
+      const spam = assessSpam({ message: inquiry.notes, honeypot: req.body?.website, elapsedMs: req.body?.formElapsedMs });
+      if (spam.flagged) {
+        inquiry.suspectedSpam = true;
+        inquiry.spamReasons = spam.reasons;
+      }
       await storeAndNotify('data/production-inquiries.json', 'inquiry', inquiry, `Record inquiry ${inquiry.id}`);
       sendCrmRecord('inquiry', inquiry).catch(err => console.error('CRM error:', err.message));
-      sendResendAutoReply(inquiry).catch(err => console.error('Resend error:', err.message));
+      if (!spam.flagged) sendResendAutoReply(inquiry).catch(err => console.error('Resend error:', err.message));
       sendJson(res, 201, { ok: true, id: inquiry.id });
     } catch (error) {
       sendJson(res, error.statusCode || 400, { ok: false, error: error.message || 'Invalid inquiry payload' });
